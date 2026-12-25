@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "onnxruntime-node": "^1.22.0",
+    "sherpa-onnx-node": "^2.0.4"
+  }
+}

@@ -1,0 +1,685 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sayday · Speaking studio</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f7f7f1;color:#183d34;font:16px/1.5 system-ui;max-width:1050px;padding:0 5% 60px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:26px 0;border-bottom:1px solid #dedfd5}b{font-size:26px;letter-spacing:-1px}b i{background:#c2ee78;border-radius:15px;padding:2px 10px}button,select,a{font:600 15px system-ui;border:0;border-radius:24px;padding:12px 17px;background:white;color:inherit;cursor:pointer}button:hover,a:hover{box-shadow:0 0 0 2px #81ae73}button:disabled{opacity:.55}nav button{background:none}nav .on,.dark{background:#153f34;color:white}h1{font-size:clamp(31px,5vw,48px);letter-spacing:-.05em;line-height:1.1;margin:14px 0 26px}small{font-weight:700;letter-spacing:1.6px;font-size:12px;text-transform:uppercase}main{margin-top:32px}article,section{padding:clamp(20px,4vw,38px);border-radius:26px;background:white;margin:16px 0}article{background:#123e35;color:white}article small{color:#c5ef89}h2{font-size:clamp(22px,3vw,31px);letter-spacing:-.03em;margin:20px 0;font-weight:550;max-width:680px}p{color:#52695f}article p{color:#d6e6dd}.lime{background:#c4f47e;color:#143f34;padding:16px 24px}.wave{display:flex;align-items:center;gap:4px;height:48px}.wave i{background:#bef17d;width:5px;border-radius:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}.grid button{text-align:left;border-radius:15px;min-height:96px}.done{background:#def4be}audio{max-width:100%;display:block;margin:12px 0}summary{cursor:pointer;font-weight:650}progress{accent-color:#42825c;width:100%;height:9px}footer{font-size:13px;color:#53685f}#alert{color:#a43924} @media(max-width:550px){nav{gap:0}nav button{padding:10px}header{padding:16px 0}.wave{display:none}}
+</style>
+<link rel="stylesheet" href="academy.css"><link rel="stylesheet" href="welcome.css"><header><button id="brand" onclick="resume()" aria-label="Sayday home">sayday</button><nav id="tabs"></nav><div class=selectUser><select aria-label="Learning track" id="level"><option>Beginner<option>Intermediate<option>Professional</select><button id=account>Sign in</button></div></header>
+<div role=status id=reviewStatus></div><main id="view"></main><div id="alert" role=status></div><footer>Recordings stay in this browser. Download favorites before clearing site data. Ask your partner before recording together.</footer>
+<script>window.saydayProfile=/*SESSION*/null</script><script src="welcome.js"></script><script src="lessons.js"></script><script src="review.js"></script><script src="academy.js"></script><script>
+const $=id=>document.getElementById(id),levels=$('level'),view=$('view')
+$('brand').insertAdjacentHTML('afterbegin',icon('wave'))
+if(profile)document.querySelector('footer').textContent='Your recordings and progress are saved to your account on this PC.'
+const lessons=`First impressions|What should I call you?|Hi, my name is …|What would you love to do in English?
+Home|Where do you live?|I live in …|What do you like about it?
+Daily routine|What do you do each morning?|First, I …|What happens next?
+Breakfast|What do you eat for breakfast?|I usually have …|Who eats with you?
+Free time|What do you enjoy doing?|I like …|How often do you do it?
+Friends|Who makes you laugh?|My friend …|What do you do together?
+Meet someone|How would you introduce a friend?|This is …|What do you have in common?
+At a café|What would you like?|Could I have …|Is that for here or to go?
+Directions|Where are you trying to go?|How do I get to …|Can you repeat the directions?
+Shopping|How can I help you?|I'm looking for …|What size or color do you need?
+On the bus|Where are you heading?|Does this bus go to …|When do you need to arrive?
+Making plans|When are you free?|I'm free on …|Where should we meet?
+On the phone|May I take a message?|Please tell …|When can we call back?
+A change of plan|Can we meet later?|Yes, how about …|Where will we meet instead?
+Yesterday|What did you do yesterday?|Yesterday I went …|What did you enjoy most?
+A good memory|What made you smile recently?|Last week …|Who was there?
+Lost and found|What did you lose?|I lost my …|What does it look like?
+A small favor|What do you need help with?|Could you help me …|When do you need it?
+An invitation|Would you like to join us?|I'd love to, but …|What day works better?
+Your opinion|Do you prefer mornings or evenings?|I prefer … because …|What does your friend prefer?
+A short story|What happened on your last trip?|At first …|How did it end?
+Learning|What are you learning now?|I'm learning to …|What is difficult?
+Your strengths|What are you good at?|I'm good at …|Can you give an example?
+Teamwork|How can you help our group?|I can …|What do you need from us?
+Explain a task|How do you make your favorite drink?|You start by …|What is the last step?
+A mistake|What went wrong?|I forgot to …|How did you fix it?
+Give advice|How can I improve my English?|You could try …|Why does that help?
+Future plans|What will you do next month?|I plan to …|How will you start?
+A tiny talk|What place should I visit?|I'd recommend …|What should I do there?
+First impressions again|What should I call you?|Hi, my name is …|What would you love to do in English?`.split('\n').map(x=>x.split('|'))
+const work=`Introduce yourself|Describe your current role|Walk me through a typical workday|Welcome a new colleague|Explain your main skill|Introduce your team|Summarize your first week|Open a client call|Guide a customer through setup|Recommend a product|Explain a delivery delay|Schedule a meeting|Leave a voicemail|Reschedule a demo|Give a project update|Describe a successful launch|Report a missing shipment|Ask for more resources|Decline a request politely|Compare two proposals|Explain a setback|Describe a training need|Answer an interview question about strengths|Resolve a team disagreement|Teach a process|Take responsibility for an error|Give constructive feedback|Present a quarterly goal|Pitch your startup|Introduce yourself again`.split('|')
+let l=+(memory.track||0),d=0,t=0,page=0,rec,busy=false,urls=[],saved={},db,partner=false
+levels.selectedIndex=l
+let key=()=>[l,d,t].join('-'),done=i=>memory['complete'+l+'-'+i],count=()=>lessons.filter((_,i)=>done(i)).length
+function go(p,i=d){if(busy)return;if(page===4&&p!==4)drillWord='';if(p===4&&page!==4){lessonDay=Number(memory[dayKey()+'-day']||0);lessonMode=drillWord&&lessonMode==='word'?'word':'lesson'}page=p;d=i;t=0;if(location.protocol!=='file:')history.replaceState(null,'',p===4?'#academy':location.pathname);render()}
+function next(){if(busy)return;if(t<1){t++;render()}else{memory['complete'+l+'-'+d]=1;go(2)}}
+function clip(k){let b=saved[k];if(b?.remote){if(!b.loading)fetchClip(k);return '<div data-clip="'+k+'">Loading your answer…</div>'}if(!b)return '';let u=URL.createObjectURL(b);urls.push(u);return '<audio controls src="'+u+'"></audio><a href="'+u+'" download="sayday-'+k+'.'+(b.type.includes('mp4')?'m4a':b.type.includes('ogg')?'ogg':'webm')+'">Download</a> <button onclick="erase(\''+k+'\')">Delete</button>'}
+function render(){
+leaveAcademy()
+urls.forEach(u=>URL.revokeObjectURL(u));urls=[]
+$('tabs').innerHTML=['Practice','30-day plan','My progress','Placement','Pronunciation Academy'].map((x,i)=>'<button class="'+(page==i?'on':'')+'" onclick="go('+i+')">'+x+'</button>').join('')
+if(page===4)return drawAcademy()
+if(page===3)return placementPage()
+let [title,q,h,f]=lessons[d],pro=l==2,repeat=d==0||d==29
+if(pro)title=work[d]
+let prompt=pro&&!repeat?[title+'.',['What outcome would you like?','Can you give a concrete example?','What would you suggest we do next?'][d%3]][t]:[q,f][t]
+if(l===1&&!repeat&&t)prompt=[
+'', 'How does your neighborhood compare with another place you know?', 'What would you change about your routine and why?', 'How have your eating habits changed?', 'How would you convince me to try your hobby?', 'Tell me about a time your friend helped you.', 'What would you suggest we all do together?',
+'Your order arrived cold. What would you say to the server?', 'The road is closed. How would you ask for another route?', 'The item is over budget. How would you ask about alternatives?', 'You missed your stop. Explain what happened and ask for help.', 'What could we do if it rains?', 'How would you explain why the message is urgent?', 'How would you handle two conflicting appointments?',
+'How did yesterday differ from your usual day?', 'Why has that moment stayed with you?', 'Walk me through where you last saw it.', 'What could you offer in return?', 'How would you decline without hurting my feelings?', 'What would someone who disagrees with you say?', 'What would you do differently next time?',
+'What has helped you overcome a difficulty?', 'What did it take to develop that skill?', 'How would you respond if a teammate disagreed?', 'What mistake might a beginner make and how can they avoid it?', 'How would you prevent it happening again?', 'How would your advice change for someone with little free time?', 'What could get in the way and how will you handle it?', 'What are the trade-offs between visiting in summer and winter?'][d]
+let hint=pro?(t?'For example, …':repeat?'I’m … and I help …':'The main point is …'):t?'Add one detail about a person, time or place.':h
+let out='<div class=row><small>'+levels.value+' · Day '+(d+1)+'</small><span>'+count()+' of 30 complete</span></div><progress max=30 value='+count()+'></progress>'
+if(page==1)out+='<h1>Choose a day</h1><div class=grid>'+lessons.map((x,i)=>'<button class="'+(done(i)?'done':'')+'" onclick="go(0,'+i+')"><small>Day '+(i+1)+(done(i)?' ✓':'')+'</small><br>'+(pro?work[i]:x[0])+'</button>').join('')+'</div>'
+else if(page==2){
+out+='<h1>Your speaking journal</h1><section><small>Day 1 ↔ Day 30</small><h2>Hear what changed</h2><p>Compare your introductions. Where did you pause less? Which new detail did you add?</p>'
+for(let i of [0,29])out+='<h3>Day '+(i+1)+'</h3>'+(clip(l+'-'+i+'-0')||'<button onclick="go(0,'+i+')">Record introduction</button>')
+out+='</section><h2>All recordings</h2>'
+let keys=Object.keys(saved).filter(k=>k.startsWith(l+'-')).sort((a,b)=>a.split('-')[1]-b.split('-')[1]||a.localeCompare(b))
+out+=keys.map(k=>'<section>Day '+(+k.split('-')[1]+1)+' · Turn '+(+k.slice(-1)+1)+clip(k)+'</section>').join('')||'<p>Your saved answers will appear here.</p>'
+let i=lessons.findIndex((_,i)=>!done(i));if(i>=0)out+='<button class=dark onclick="go(0,'+i+')">Practice day '+(i+1)+' →</button>'
+}else out+='<h1>'+title+'</h1><article><div class=row><small>'+(partner?'Partner reads aloud':'Speaking prompt')+' · '+(t+1)+' / 2</small><div class=wave>'+[10,21,32,15,37,48,26,12,24,34,18,8].map(n=>'<i style="height:'+n+'px"></i>').join('')+'</div></div><h2>'+prompt+'</h2>'+(true?'<button class=lime id=example>Hear the question</button>':'')+'<p>'+['Try one short sentence.','Give a reason, then share a personal example.','Lead with your main point. Add evidence and finish with a clear goal.'][l]+'</p><button id=mic class=lime onclick="record()">● &nbsp; '+(saved[key()]?'Replace recording':'Record my answer')+'</button> <span id=timer></span></article><section><details><summary>Need a starting point?</summary><p>'+hint+'</p></details>'+clip(key())+'</section><div class=row><button onclick="partner=!partner;render()">'+(partner?'Switch to solo':'Practice with a partner')+'</button><button class=dark onclick="next()">'+(t?'Finish day ✓':'Follow-up question →')+'</button></div><p>'+(partner?'Share one device. Your partner reads the prompt and listens. Ask them to repeat one thing they understood.':'Speak aloud or record and replay. You can practice without a microphone.')+'</p>'
+view.innerHTML=out
+if(page===0)decoratePractice(title,prompt,hint)
+if(page===2)for(let i=29;i>=0;i--){let k='note'+l+'-'+i,n=memory[k];if(n){let block=document.createElement('section');block.innerHTML='<strong>Day '+(i+1)+' · Coach feedback</strong><p></p><button>Delete feedback</button>';block.querySelector('p').style.whiteSpace='pre-line';block.querySelector('p').textContent=n;block.querySelector('button').onclick=()=>{lastSaved[k]=++logNumber;memory.removeItem(k);memory.removeItem('rows-'+k);block.remove()};const groups=JSON.parse(memory['rows-'+k]||'[]');groups.forEach((rows,j)=>wordPanel(block,rows,'Answer '+(j+1)));action(block,'Download feedback',()=>exportText(n));view.querySelector('h1').after(block)}}
+
+}
+function persist(k,b){if(profile){persistChange('clip?k='+k+(b?'':'&remove'),b||'');return}if(!db){$('alert').textContent='Temporary session only. Download your answer.';return}let tx=db.transaction('clips','readwrite'),s=tx.objectStore('clips');b?s.put(b,k):s.delete(k);tx.onabort=()=>$('alert').textContent='Storage failed. Download your clip or reload to check deletion.'}
+function erase(k){if(confirm('Delete this recording?')){delete saved[k];persist(k);render()}}
+function lock(v){busy=v;document.querySelectorAll('button,select').forEach(x=>x.disabled=v&&x.id!='mic')}
+async function record(){
+if(busy){if(rec?.state=='recording')rec.stop();return}
+let k=key(),stream,id
+if(saved[k]&&!confirm('Replace your saved answer with a new take?'))return
+lock(true);$('mic').textContent='Waiting for microphone…';$('alert').textContent=''
+document.querySelectorAll('audio').forEach(a=>a.pause())
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(stream);let chunks=[],n=0
+rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+rec.onstop=()=>{clearInterval(id);stream.getTracks().forEach(x=>x.stop());if(chunks.length){saved[k]=new Blob(chunks,{type:rec.mimeType||chunks[0].type});persist(k,saved[k])}else $('alert').textContent='No audio captured. Try again.';lock(false);render()}
+rec.start();$('mic').textContent='■ Stop & save';id=setInterval(()=>{$('timer').textContent=++n+' / 120 s';if(n>=120&&rec.state=='recording')rec.stop()},1000)
+}catch{stream?.getTracks().forEach(x=>x.stop());lock(false);render();$('alert').textContent='Microphone unavailable. Allow microphone access in Chrome or Edge, or practice aloud.'}}
+function resume(){if(location.hash==='#academy')return go(4);let i=lessons.findIndex((_,i)=>!done(i));go(i<0?2:0,Math.max(0,i))}
+addEventListener('hashchange',()=>{if(!$('room').open&&location.hash==='#academy')go(4)})
+levels.onchange=()=>{l=levels.selectedIndex;memory.track=l;if(page===4){lessonDay=Number(memory[dayKey()+'-day']||0);lessonMode='lesson';render()}else resume()}
+if(profile){addEventListener('DOMContentLoaded',profileReady)}else{let req=indexedDB.open('sayday',1);req.onupgradeneeded=()=>req.result.createObjectStore('clips');req.onerror=resume;req.onsuccess=()=>{db=req.result;let cursor=db.transaction('clips').objectStore('clips').openCursor();cursor.onsuccess=()=>{let c=cursor.result;if(c){saved[c.key]=c.value;c.continue()}else resume()}}}
+</script><style>
+dialog select{max-width:100%}dialog{width:min(95%,620px);border:none;color:inherit;border-radius:28px;padding:22px;background:#f7f7f1}dialog::backdrop{background:#092820aa}dialog button{margin:3px;padding:12px}#captions{background:#123e35;color:white;padding:22px;font-size:23px;line-height:1.4;border-radius:20px;margin:12px 0;min-height:140px}#said{overflow:auto;max-height:85px}#inputLine{display:flex;gap:4px}#answer{min-width:0;flex:1;padding:12px;border:1px solid #c9d3bf;border-radius:18px;font-size:16px}#state{color:#26594d;font-weight:650}#room button:disabled{cursor:default}#introText{font-size:16px}
+</style>
+<style>#quickNote,#starter,#reportText{white-space:pre-line;overflow-wrap:anywhere;font-size:15px}#quickNote:not(:empty),#starter{background:#e4f1d9;border-radius:14px;padding:12px;margin:10px 0}#starter{background:#fff0c6}#summaryBox{padding:10px}#reportText{max-height:36vh;overflow:auto}#said{margin:6px 0}#coachBar{display:flex;align-items:center;justify-content:space-between;font-size:13px}#coachBar[hidden]{display:none}#report section p{white-space:pre-line}</style><dialog id="room">
+<div class=row><small id="tag"></small><button id="leave">End chat ×</button></div>
+<div id=practice hidden><strong id=target></strong><button id=swap>Switch word</button><p id=guide></p></div><div id="captions" aria-live="polite"></div>
+<div class=row><span id=state role=status></span><button id=replay>↻ Replay</button></div>
+<meter style="width:100%" id=meter min=0 max=1 value=0 aria-label="Mic level"></meter><div id=hint style="font-size:14px;color:#506553"></div><p id=said></p><div id=coachBar><span>Stuck? Say “Give me a hint”</span><button type=button id=helpBtn onclick="offerHelp(true)">Hint</button></div><div id=starter hidden></div><label id=reviewMode><input type=checkbox id=quiet> Show notes only at the end</label><div id=quickNote></div><div id=summaryBox hidden><strong>Personal feedback</strong><p id=reportText></p><div id=turnResults></div><button id=exportNotes onclick="downloadReview()">Download notes</button></div>
+<form id=inputLine><input id=answer placeholder="Type your answer…" maxlength=450 autocomplete=off aria-label="Your answer"><button class=dark id=send>Send</button></form>
+<div class=row style="margin-top:12px"><button class=lime id=talk>Speak now</button><button id=review>Get feedback</button></div>
+<details class=voiceControls><summary>Voice and listening settings</summary><div class=row style="margin-top:12px"><select id=voicePick aria-label="Coach voice"><option value="n:-1">Piper · Fast</option><option value="n:0">Kokoro · Warm</option><option value="n:5">Kokoro · Deep</option><option value="n:9">Kokoro · UK</option></select><select id=pace aria-label="Speaking speed"><option value="">Level speed</option><option value=".75">Slower</option><option value="1">Natural</option></select></div><label><input type=checkbox checked id=autoMic> Hands-free · interrupt by speaking</label>
+<div id=extras><label><input type=checkbox id=confirmWords> Check transcript before sending</label></div><select id=gap aria-label="Pause length"><option value="">Auto pause</option><option value="550">Quick replies</option><option value="1800">More thinking time</option><option value="46000">Manual stop</option></select></details></dialog>
+<script>
+const careers=[
+['Software developer','An API that normally loads quickly now takes five seconds. How would you investigate?','Explain how you would prevent duplicate orders when someone clicks twice.','Compare request timings and logs, isolate the slow component, fix it and measure again.','Discuss an idempotency key, a unique database constraint and a retry test.'],
+['Data analyst','Two dashboards show different sales totals. Where would you start?','How would you tell whether a new feature increased retention?','Check date ranges, time zones, duplicate joins and definitions against a sample.','Define retention and a time window, compare suitable cohorts and explain uncertainty.'],
+['QA engineer','How would you test the checkout flow before a release?','A customer reports an issue you cannot reproduce. What do you do?','Cover success, invalid input, failed payments, retry and recovery. Prioritize risks.','Ask for exact steps, device and version. Check logs and isolate one variable at a time.'],
+['Customer support','A customer is angry about a late delivery. How would you respond?','How would you handle a question you cannot answer?','Acknowledge the delay, verify the order and give a specific next update.','Explain what you know, find the right owner and agree on a follow-up time.'],
+['Business development','How would you find out whether a prospect needs our product?','A customer says our price is too high. How would you respond?','Ask about their goals, current process and the impact of the problem.','Clarify their comparison, link value to a need and agree on a useful next step.']
+]
+let interview=null
+let retryTurn=null,practiceLog,heldAudio=null,logNumber=0,lastSaved={}
+const grammarChecks=[
+[/\b(yesterday|last (?:night|week|month|year))[,]? (I|he|she|we|they|you) (go|buy|work|build|make|learn|do|eat|watch|play|visit|write|meet|create|see|take|have|complete|start|finish|develop|design|solve|lead|use|join)\b/gi,(_,time,who,v)=>time+' '+who+' '+({go:'went',buy:'bought',build:'built',make:'made',do:'did',eat:'ate',write:'wrote',meet:'met',see:'saw',take:'took',have:'had',lead:'led'}[v.toLowerCase()]||v+(v.endsWith('e')?'d':'ed')),'Use the past tense for a finished event.'],
+[/\b(he|she|it) (?:don['’]?t|do not)\b/gi,"$1 doesn’t",'Use does with he, she or it.'],
+[/\b(we|they|you) was\b/gi,'$1 were','Use were with we, they or you.'],
+[/\b(I|we|they|you) has\b/gi,'$1 have','Use have with this subject.'],
+[/\b(I|he|she|it) are\b/gi,(_,who)=>who+(who.toLowerCase()==='i'?' am':' is'),'Match the form of be to the subject.'],
+[/\b(we|they|you) is\b/gi,'$1 are','Use are with a plural subject or you.'],
+[/\b(I|we|you|they) doesn['’]?t\b/gi,"$1 don’t",'Use do with I, you, we or they.'],
+[/\b(did(?:n['’]?t| not)?|can|could|will|should|must) (went|did|built|made|worked|used|created|saw|took|had|wrote)\b/gi,(_,aux,v)=>aux+' '+({went:'go',did:'do',built:'build',made:'make',worked:'work',used:'use',created:'create',saw:'see',took:'take',had:'have',wrote:'write'})[v.toLowerCase()],'Use the base verb after this helping verb.'],
+[/\b(I am|I['’]m|I was) (a |an )?(software developer|student|data analyst|engineer|developer|fresher)\b(?!\s+(?:support|relations|advocates?|interns?|jobs?|roles?))/gi,(s,a,article,noun)=>a+(/^[aeiou]/i.test(noun)?' an ':' a ')+noun,'Use a or an before a singular job title.'],
+[/\b(a) (interview|example|opportunity|application|internship|idea|experience report)\b/gi,'an $2','Use an before a vowel sound.'],
+[/\bdiscuss(ed|ing)? about\b/gi,'discuss$1','Discuss takes the topic directly.'],
+[/\bmore (better|easier|faster|stronger)\b/gi,'$1','The comparative already expresses the difference.'],
+[/\b(very|really|much) good in (coding|programming|solving|writing|speaking)\b/gi,'$1 good at $2','Use good at before an activity.'],
+[/\b(one of (?:my|the)) (project|skill|strength|weakness|friend|goal|task)\b/gi,(_,a,n)=>a+' '+n+(n.endsWith('ss')?'es':'s'),'Use a plural noun after one of.'],
+[/\b(two|three|four|five|six|seven|eight|nine|ten|several|many|[2-9]) (year|month|week|project|day|hour|brother|sister|employee|customer|developer)\b(?![- ](?:old|long|plan|course|program|internship|project|degree|period|deadline))/gi,'$1 $2s','A count above one usually needs a plural noun.'],
+[/\b(responsible for|interested in|good at) (manage|develop|build|work|learn|design|test|solve)\b/gi,(_,p,v)=>p+' '+v.replace(/e$/,'')+'ing','An action after this preposition normally takes the -ing form.']
+]
+function grammar(text){
+let out=[]
+for(const [pattern,change,why] of grammarChecks){
+for(const m of text.matchAll(pattern)){
+let from=m[0],to=from.replace(pattern,change)
+if(to.toLowerCase()!==from.toLowerCase()&&!out.some(x=>x.start===m.index&&x.from===from))out.push({from,to,why,start:m.index,end:m.index+from.length})
+}}
+return out
+}
+$('quiet').checked=memory.quietMode==='true'
+$('quickNote').hidden=$('quiet').checked
+$('quiet').onchange=()=>{memory.quietMode=$('quiet').checked;$('quickNote').hidden=$('quiet').checked}
+function exportText(text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='Sayday-feedback.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function guidance(){
+const q=interview?interview.list[interview.i][0]:historyLog.at(-1)?.content||''
+if(!interview){
+if(/name|call you|yourself/i.test(q))return ['Start with your name. Add one thing you want to learn.','You can call me … I’m learning English because …','Pause after your name.']
+if(/why|reason/i.test(q))return ['Give one reason and a real example.','My main reason is … For example …','Emphasize the key reason.']
+if(/what did|yesterday|last |happen/i.test(q))return ['Pick a moment. Say where you were and what happened next.','Yesterday I went to … Then I …','Use past tense.']
+return ['Choose one real detail about the question. Explain why it matters.','The first thing that comes to mind is … because …','One idea per sentence is enough.']
+}
+const tip=interview.list[interview.i][1],role=interview.job
+const topic=role==='Software developer'?'a feature you built':role==='Data analyst'?'a data question you explored':role==='QA engineer'?'a bug you found':role==='Customer support'?'a time you helped someone':'a time you persuaded someone'
+let start='I would first clarify … Then I would … I’d check the result by …',delivery='Explain your reasoning before you name a tool.'
+if(/yourself/i.test(q)){start='I’m studying … My experience with … drew me to this role because …';delivery='Use '+topic+' as evidence. Keep the introduction under a minute.'}
+else if(/improve/i.test(q)){start='I’m working on … Each week I … I measure progress by …';delivery='Choose a skill you really practice. End with one sign of improvement.'}
+else if(/project|personally|what you learned/i.test(q)){start='Our goal was … My part was … I chose … The result was …';delivery='Use “I” for your contribution. Pause briefly before the result.'}
+else if(/mistake/i.test(q)){start='I missed … I fixed it by … Now I check …';delivery='Own the mistake in one sentence. Spend more time on the remedy.'}
+else if(/disagreement/i.test(q)){start='We had different views on … I asked … We agreed to …';delivery='Describe both sides fairly. Use a calm tone.'}
+else if(/ask me/i.test(q)){start='What would a successful first three months look like for someone joining your team?';delivery='Ask one genuine question, then pause.'}
+else if(/api|orders/i.test(q))start=/api/i.test(q)?'First I’d reproduce the delay. Then I’d compare …':'I’d treat repeated clicks as one request by …'
+else if(/sales totals|retention/i.test(q))start='First I’d agree on the definition of … Then I’d compare …'
+else if(/checkout|reproduce/i.test(q))start='The biggest risk is … My first test would be …'
+else if(/angry|customer|price/i.test(q))start='I understand your concern about … Could you tell me …?'
+else if(/prospect/i.test(q))start='I’d first ask how they currently handle …'
+return [tip,start,delivery]
+}
+function offerHelp(voice=false){
+if(drill||finished||waiting||!practiceLog)return
+let [idea,start,delivery]=guidance()
+$('starter').hidden=false
+$('starter').textContent='Idea · '+idea+'\nTry starting · '+start+'\nDelivery · '+delivery
+if(voice){
+practiceLog.hints++
+$('answer').value=''
+speak(idea+' '+delivery+' Try the starter on screen in your own words.')
+}
+}
+function downloadReview(){
+const blob=new Blob([$('reportText').textContent],{type:'text/plain;charset=utf-8'})
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Sayday-feedback.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+
+function placementPage(){
+view.innerHTML='<small>Career studio · One on one</small><h1>Placement practice</h1><article><small>AI interviewer · Private rehearsal</small><h2>Tell your story. Handle follow-ups.</h2><p>Choose a role and round. Answer aloud, then review the transcript and coaching notes for each question.</p><div class=row><select id=career aria-label="Job role"></select><select id=round aria-label="Interview round"><option>Full interview</option><option>HR & communication</option><option>Role skills</option><option>Behavioral</option></select></div><p id=plan></p><button id=begin class=lime>Start one-on-one →</button></article><section><h3>Before the interview</h3><p>Use headphones. Give a short answer in your own words. Say “give me a hint” for an idea, starter and delivery tip. Hints never count as answers. Say “repeat the question”, “skip question”, “finish interview” or “end chat”. Say “start over” to retry the last answer.</p><details><summary>How to structure an answer</summary><p>For introductions, connect your background, one example and the role. For a story, use STAR — situation, task, action and result. For a technical problem, state your assumptions, explain your steps and say how you would check the result.</p><p>Example · Our demo kept timing out. I traced the slow query and added an index. We cut the load time from five seconds to one and added a regression test.</p></details><p>Notes use transcript clues and practice checklists. They do not predict hiring decisions. Avoid confidential details. Only the latest interview report is saved in this browser. Background review checks grammar and sounds throughout your answers. Uncertain matches are labeled.</p></section><div id=report></div>'
+careers.forEach(([title],i)=>$('career').add(new Option(title,i)))
+$('career').selectedIndex=Number(memory.jobIndex||0)
+function update(){let list=questions();$('plan').textContent=list.length+' core questions · optional follow-ups · '+['Beginner','Intermediate','Professional'][l]+' · Up to 90 seconds per answer. Allow about '+(list.length*2)+' minutes.'}
+$('round').onchange=update;$('career').onchange=()=>{memory.jobIndex=$('career').value;update()};update()
+$('begin').onclick=()=>{
+const job=careers[$('career').selectedIndex][0]
+interview={job,round:$('round').value,list:questions(),i:0,answers:[],when:new Date().toLocaleString()}
+startLive('Interview',interview.list[0][0],'interview')
+interviewTag()
+}
+showReport()
+}
+function questions(){
+let [job,a,b,ha,hb]=careers[$('career').selectedIndex]
+let list=[
+['Tell me about yourself and why you want this '+job+' role.','Connect one relevant skill and a specific project to the job.'],
+['What is one skill you are working to improve?','Name a real skill, your practice routine and how you track progress.'],
+['Walk me through a project you worked on. What was your contribution?','Explain the problem, your own decision, the outcome and what you learned.'],
+[a,ha],[b,hb],
+['Tell me about a disagreement with a teammate. What did you do?','Explain both perspectives and how you reached a decision.'],
+['Describe a mistake you made. What changed afterwards?','Take ownership and describe how you prevented a repeat.'],
+['What would you like to ask me about the team?','Ask about expectations, mentoring or what success looks like in the first 90 days.']]
+return [[0,1,2,3,4,5,6,7],[0,1,7],[2,3,4],[2,5,6]][$('round').selectedIndex].map(i=>list[i])
+}
+function interviewTag(){$('tag').textContent=interview.job+' · '+(interview.i+1)+' / '+interview.list.length}
+function interviewAnswer(text,skip=false,coach=null){
+let s=interview,[question,tip]=s.list[s.i],words=text.trim().split(/\s+/).filter(Boolean),notes=[]
+if(skip)notes.push('Skipped. Rehearse this question once more.')
+else{
+if(words.length<12)notes.push('Expand this short answer with a concrete example.')
+if(!/\b(I|my)\b/i.test(text)&&!question.startsWith('What would'))notes.push('Clarify your own role or decision.')
+if(/\b(project|disagreement|mistake)\b/i.test(question)&&!/(result|learned|reduced|improved|increased|resolved|saved|\d)/i.test(text))notes.push('Finish with what changed or what you learned.')
+if(/\byesterday i go\b/i.test(text))notes.push('Use “yesterday I went” for the past tense.')
+const fillers=text.match(/\b(um+|uh+|basically|actually)\b/gi)||[]
+if(fillers.length>1)notes.push('The transcript contains '+fillers.length+' possible fillers. Try pausing before your next point.')
+const grammar=text.match(/\b(he|she|it) don['’]t\b/i)
+if(grammar)notes.push('Use “'+grammar[1]+' doesn’t” with a singular subject.')
+if(words.length>95)notes.push('Try a shorter version focused on your decision and the outcome.')
+if(!notes.length)notes.push('Try a second version with the main point in the first sentence.')
+}
+$('review').disabled=!practiceLog.turns.length;s.answers.push({question,tip,text,notes,count:words.length,coach});$('starter').hidden=true
+$('said').textContent=skip?'Skipped':'You · '+text
+s.i++
+if(s.i>=s.list.length)return finishInterview()
+interviewTag()
+let next=s.list[s.i][0]
+if(!skip&&s.i===1&&s.round==='Full interview'&&!s.deepened){
+const entry=[['python','Python'],['javascript','JavaScript'],['react','React'],['sql','SQL'],['excel','Excel'],['java','Java'],['testing','testing'],['customer','customer service'],['sales','sales'],['internship','your internship'],['machine learning','machine learning']].find(([key])=>(' '+text.toLowerCase().replace(/[^a-z ]/g,' ')+' ').includes(' '+key+' '))
+if(entry){
+s.deepened=true
+next='You mentioned '+entry[1]+'. Can you give me a specific example of how you applied what you learned?'
+s.list.splice(s.i,0,[next,'Describe the task, a decision you made and one way you checked the outcome.']);interviewTag()
+}
+}
+if(!skip&&words.length<12&&s.list[s.i-1][0].includes('project')&&!s.follow){
+s.follow=true;s.list.splice(s.i,0,['What did you personally change, and how did you know it worked?','Name one action and a way you measured success.']);next=s.list[s.i][0];interviewTag()
+}
+speak((skip?'':s.i%2?'Thank you. ':'')+next)
+}
+function finishInterview(){
+const s=interview
+if(!s||finished)return
+if(!practiceLog.turns.length){$('room').close();return}
+finished=true;controls(false);releaseMic()
+completeReview()
+$('tag').textContent='Interview complete'
+const first=s.answers.find(a=>a.count<12)||s.answers[0]
+speak('That concludes the interview. '+(first?first.tip+' ':'')+'Your notes are on the placement page.')
+}
+function showReport(){
+if(!$('report')||!memory.lastPlacement)return
+const s=JSON.parse(memory.lastPlacement),root=$('report')
+root.replaceChildren()
+function add(tag,value,parent=root){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el}
+add('h2',s.job+' · '+s.round)
+add('p',s.when+' · '+s.answers.filter(x=>x.count).length+' answered out of '+s.list.length+' · '+s.answers.reduce((a,x)=>a+x.count,0)+' words')
+if(s.summary){const head=add('section','');add('strong','Personal feedback',head);add('p',s.summary,head)}
+s.answers.forEach((a,i)=>{let box=add('section','');add('strong',(i+1)+'. '+a.question,box);add('p',a.text||'Skipped',box);add('small','Practice note · '+a.count+' words',box);add('p',a.notes.join(' ')+' '+a.tip,box);if(a.detail)add('p',a.detail,box);if(a.coach?.rows?.length)wordPanel(box,a.coach.rows,'Review each word')})
+add('button','Download report').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s.job+' · '+s.when+'\n\n'+(s.summary||'')+'\n\n'+s.answers.map(a=>[a.question,a.text,...a.notes,a.tip,a.detail||''].join('\n')).join('\n\n')],{type:'text/plain'}));a.download='Sayday-interview.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+add('button','Delete report').onclick=()=>{lastSaved.lastPlacement=++logNumber;memory.removeItem('lastPlacement');root.replaceChildren()}
+}
+function spokenCommand(text){
+const x=text.toLowerCase().replace(/[^a-z ]/g,'').trim()
+if(!drill&&/^(?:(?:please |can you |could you )?(?:give me (?:a |an )?)?(?:hint|hints|clue|idea|example|sample answer)|help me(?: answer)?|i (?:have no idea|am stuck|don ?t know(?: what to say| how to answer)?)|im stuck|i am not sure what to say|how do i start|give me some ideas|please help|i need (?:a hint|help)|what (?:should|can) i say|how (?:should|do) i answer)(?: please)?$/.test(x)){offerHelp(true);return true}
+if(/^(end chat|stop listening|goodbye coach)$/.test(x)){if(interview&&!finished)finishInterview();else if(!drill&&!finished&&practiceLog?.turns.length)completeReview();$('room').close();return true}
+if(/^(repeat|repeat the question|please repeat|say that again|can you repeat that|repeat that|could you repeat that)$/.test(x)){speak(interview?interview.list[interview.i][0]:(lastReplay||lastLine));return true}
+if(interview){
+if(/^(finish interview|end interview|get feedback)$/.test(x)){finishInterview();return true}
+if(x==='start over'){if(interview.i){interview.i--;let old=interview.answers.pop();if(old.coach){practiceLog.turns.pop();reviewCancels.get(old.coach)?.abort();$('review').disabled=!practiceLog.turns.length};interviewTag();$('quickNote').textContent=''}speak(interview.list[interview.i][0]);return true}
+if(/^(skip|skip question|next question)$/.test(x)){interviewAnswer('',true);return true}
+}
+if(!drill&&!interview&&x==='get feedback'&&historyLog.length>1){submitTurn('',true);return true}
+return false
+}
+
+let echoLine='',echoCount=0,lastReplay='',speechStart=0
+function echoMatch(words,sentence){
+const tidy=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/ +/g,' ').trim()
+const a=tidy(words),b=tidy(sentence)
+if(!a||!b||a.split(' ').length<4)return false
+return b.includes(a)||a.includes(b)
+}
+let micPipe=null,micEpoch=0,consume=null,ring=[],speechFrames=0,watch=false,spoken='',clipPlayer=null,voiceRequest=null,activeAudio='',floor=.004
+function cancelSound(){
+watch=false;ring=[];speechFrames=0
+voiceRequest?.abort();voiceRequest=null
+if(clipPlayer){clipPlayer.onended=null;clipPlayer.onerror=null;clipPlayer.pause();clipPlayer=null}
+if(activeAudio){URL.revokeObjectURL(activeAudio);activeAudio=''}
+}
+function releaseMic(){
+micEpoch++;consume=null;watch=false
+const pipe=micPipe;micPipe=null
+if(pipe){pipe.stream?.getTracks().forEach(t=>t.stop());pipe.node?.disconnect();pipe.ctx?.close()}
+$('meter').value=0
+}
+async function openMic(){
+if(micPipe)return micPipe.promise
+let epoch=++micEpoch,pipe=micPipe={}
+pipe.promise=(async()=>{
+const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:!beats.includes(drill)}})
+if(epoch!==micEpoch){stream.getTracks().forEach(t=>t.stop());return}
+pipe.stream=stream
+const ctx=pipe.ctx=new AudioContext({sampleRate:16000})
+await ctx.resume()
+const url=URL.createObjectURL(new Blob(['class Capture extends AudioWorkletProcessor{process(inputs){let data=inputs[0][0];if(data)this.port.postMessage(data);return true}}registerProcessor("capture",Capture)'],{type:'text/javascript'}))
+try{await ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+if(epoch!==micEpoch)return
+const node=pipe.node=new AudioWorkletNode(ctx,'capture')
+node.port.onmessage=e=>{
+if(epoch!==micEpoch)return
+if(consume)return consume(e)
+if(!watch||!$('autoMic').checked||finished)return
+let x=e.data,sum=0
+for(const v of x)sum+=v*v
+const rms=Math.sqrt(sum/x.length)
+ring.push(e);if(ring.length>55)ring.shift()
+if(rms<floor*2)floor=Math.min(.018,.98*floor+.02*rms)
+if(ring.length%4===0)$('meter').value=Math.min(1,rms*9)
+speechFrames=rms>Math.max(.015,floor*3.8)?speechFrames+1:Math.max(0,speechFrames-1)
+if(speechFrames>=20){
+const pre=ring.slice();watch=false;echoLine=spoken
+request?.abort();controls(false)
+if(partialHistory){historyLog=partialHistory;partialHistory=null}
+listen(pre)
+}
+}
+ctx.createMediaStreamSource(stream).connect(node);node.connect(ctx.destination)
+})()
+try{return await pipe.promise}catch(e){if(epoch===micEpoch)releaseMic();throw e}
+}
+let partialHistory=null
+function arm(){
+if(!$('autoMic').checked||!Recognizer||finished||!$('room').open)return
+watch=true
+openMic().catch(()=>{$('hint').textContent='Allow microphone access or type below.'})
+}
+function resumeListening(){
+if(!$('autoMic').checked||finished||!$('room').open)return
+clearTimeout(autoTimer)
+autoTimer=setTimeout(()=>{if(!listener&&!waiting&&$('room').open&&$('autoMic').checked&&!finished)listen(ring.slice())},170)
+}
+async function playNeural(text,token,done,fallback){
+let selected=$('voicePick').value
+if(!selected.startsWith('n:'))return fallback()
+voiceRequest=new AbortController()
+try{
+const res=await fetch('/say',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,sid:Number(selected.slice(2)),speed:Number($('pace').value)||[.94,1,1.03][l]}),signal:voiceRequest.signal})
+if(!res.ok)throw Error()
+let blob=await res.blob()
+if(token!==generation)return
+if(activeAudio)URL.revokeObjectURL(activeAudio)
+activeAudio=URL.createObjectURL(blob)
+const audio=clipPlayer=new Audio(activeAudio)
+audio.onended=()=>{if(token===generation)done()}
+audio.onerror=()=>{if(token===generation)fallback()}
+await audio.play()
+}catch{if(token===generation)fallback()}
+}
+const mapSounds=[['ɪ','iː'],['ɪ','iː'],['ɪ','iː'],['f','v'],['w','v'],['ɹ','l'],['s','ʃ'],['θ','t'],['k','ɡ'],['s','z'],['iː','ɪ'],['p','b']]
+async function hearSounds(audio,words,token){
+let pair=mapSounds[sounds.indexOf(drill)]
+if(!pair)return compare(words)
+controls(true);statusText('Checking sounds…')
+try{
+const r=await fetch('/phones',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:new Blob(audio).slice(-128000),signal:AbortSignal.timeout(15000)})
+if(token!==generation)return
+if(!r.ok)throw Error()
+const result=await r.json()
+if(token!==generation)return
+controls(false)
+const segments=result.map(x=>({...x,sound:({i:'iː',r:'ɹ',g:'ɡ'})[x.sound]||x.sound}))
+const expected=pair[drillIndex],other=pair[1-drillIndex]
+const heard=segments.slice(-5).reverse().find(p=>pair.includes(p.sound))
+const word=words.toLowerCase().split(' ').at(-1)
+$('said').textContent='Transcript · '+(words||'unclear')
+$('hint').textContent='Target /'+expected+'/ · '+(heard&&heard.weight>.6?'Possible sound /'+heard.sound+'/':'Sound unclear')+' · approximate'
+if(!heard||heard.weight<.6||!drill.slice(0,2).includes(word)||word!==drill[pair.indexOf(heard.sound)]){
+speak('Let’s try once more. Say the word '+drill[drillIndex]+' clearly.');return
+}
+compare(words)
+}catch{if(token===generation){controls(false);$('hint').textContent='Sound check unavailable. Transcript only.';compare(words)}}
+}
+
+const synth=window.speechSynthesis,Recognizer=navigator.mediaDevices?.getUserMedia
+function loadVoices(){
+const options=synth?.getVoices().filter(v=>v.localService&&/^en[-_]/i.test(v.lang))||[]
+const select=$('voicePick'),last=memory.coachVoice||select.value
+select.length=4
+for(const v of options)select.add(new Option(v.name.split(' - ')[0],v.voiceURI))
+if([...select.options].some(v=>v.value===last))select.value=last
+}
+loadVoices();synth?.addEventListener('voiceschanged',loadVoices)
+$('voicePick').onchange=()=>{memory.coachVoice=$('voicePick').value;if(!waiting&&lastLine)speak(lastLine)}
+$('pace').onchange=()=>{if(!waiting)speak(lastLine)}
+let historyLog=[],generation=0,lastLine='',listener,waiting=false,finished=false,request,utter,autoTimer
+function statusText(msg){$('state').textContent=msg}
+function stopVoice(){
+generation++;clearTimeout(autoTimer);cancelSound()
+if(listener){listener.onend=listener.onresult=listener.onerror=null;listener.abort();listener=null}
+synth?.cancel();$('talk').textContent='Speak now'
+}
+function controls(flag){
+waiting=flag;$('helpBtn').disabled=flag||finished;$('coachBar').hidden=!!drill||finished;if(finished)$('starter').hidden=true;$('swap').disabled=flag;$('review').disabled=flag||finished||(!interview&&historyLog.length<2)||(!!interview&&!practiceLog?.turns.length)
+$('talk').disabled=flag||finished||!Recognizer
+$('send').disabled=$('answer').disabled=flag||finished
+$('replay').disabled=flag
+}
+let scene='',drill=null,drillIndex=0
+const sounds=[
+['ship','sheep','Keep the vowel in ship short and relaxed. Hold the vowel in sheep a little longer.'],
+['bit','beat','Relax your jaw for bit. Smile a little and stretch the vowel in beat.'],
+['live','leave','Say live as in I live here. For leave, raise the front of your tongue.'],
+['fan','van','Touch your lower lip with your upper teeth. Add voice for van.'],
+['west','vest','Round your lips for west. Let your teeth touch your lower lip for vest.'],
+['rice','lice','Keep your tongue off the roof for rice. Touch behind your teeth for lice.'],
+['sip','ship','Keep your lips relaxed for sip. Round them slightly for ship.'],
+['thin','tin','For thin, let air flow past the tip of your tongue between your teeth. For tin, stop the air briefly.'],
+['coat','goat','Keep your throat quiet for the first sound in coat. Add voice for goat.'],
+['price','prize','Finish price with a hiss. Finish prize with a buzz.'],
+['seat','sit','Hold the vowel in seat. Use a shorter, relaxed vowel for sit.'],
+['cap','cab','Finish cap with a small puff of air. Use your voice at the end of cab.']
+]
+const scenes=[
+['Coffee shop','You are a barista','Hi there! What can I get started for you?'],
+['Meet a neighbor','You just moved in next door','Hi! I’m Sam from next door. How long have you lived here?'],
+['Train station','You sell train tickets','Where are you heading today?'],
+['Shopping','You work at a clothing store','Are you looking for anything in particular?'],
+['Hotel check-in','You are a hotel receptionist','Welcome! How many nights are you staying?'],
+['Weekend plans','You are a friend planning a trip','What should we do this weekend?'],
+['Return an item','You work at a returns desk','What seems to be wrong with your purchase?'],
+['Study abroad','You are a classmate','What made you choose this course?'],
+['Job interview','You are a hiring manager','Tell me about a project you’re proud of.'],
+['Team meeting','You are the project lead','What’s blocking your progress this week?'],
+['Negotiate a deadline','You are a client','Could you deliver the first version by Friday?'],
+['Startup pitch','You are an investor','Who needs your product, and what problem does it solve?']
+]
+const beats=[['TA-ble','table',0],['WIN-dow','window',0],['HAP-py','happy',0],['DOC-tor','doctor',0],['to-DAY','today',1],['a-BOUT','about',1],['re-LAX','relax',1],['be-GIN','begin',1]]
+function stressFeedback(levels){
+let windows=[]
+for(let i=0;i<levels.length;i+=5)windows.push(Math.sqrt(levels.slice(i,i+5).reduce((a,b)=>a+b*b,0)/5))
+const max=Math.max(...windows),first=windows.indexOf(max)
+const second=windows.map((x,i)=>({x,i})).filter(({x,i})=>Math.abs(first-i)>=4&&x>max*.16&&x>=(windows[i-1]||0)&&x>=(windows[i+1]||0)&&Math.min(...windows.slice(Math.min(first,i),Math.max(first,i)))<x*.68).sort((a,b)=>b.x-a.x)[0]
+if(!second||Math.abs(first-second.i)>22)return 'I couldn’t separate two beats. Say the word slowly with a tiny gap.'
+const part=drill[2]?'second':'first'
+if(second.x>max*.84)return 'Both beats sounded close in volume. Try making the '+part+' beat stronger.'
+const strongest=first<second.i?0:1
+if(strongest!==drill[2])return 'The '+(strongest?'second':'first')+' beat sounded louder. Try leaning into the '+part+' beat instead.'
+return 'The '+part+' beat sounded stronger. That matches the pattern. Try it again at normal speed.'
+}
+
+function enrich(panel,title,prompt){
+panel.querySelector('p').textContent='Hands-free conversation · Full-sentence review after each answer'
+let line=element('div',panel,null,'listen-row'),sel=element('select',line)
+sel.id='scenario';sel.setAttribute('aria-label','Choose role-play')
+scenes.forEach(([name],i)=>sel.add(new Option(name,i)));sel.selectedIndex=[0,5,8][l]
+action(line,'Role-play →',()=>{let [name,role,q]=scenes[sel.selectedIndex];startLive(name,q,'Role: '+role)}).id='role'
+action(line,'Pronunciation Academy',()=>{drillWord='';go(4)})
+}
+function setTarget(){
+$('swap').hidden=beats.includes(drill)
+if(beats.includes(drill)){
+$('target').textContent='Say '+drill[0]+' · two beats'
+$('guide').textContent='Emphasize the capital letters. This exercise compares volume only, not pitch or accent.'
+return speak(drill[1])
+}
+let word=drill[drillIndex]
+$('target').textContent='Say “The word is '+word+'.”'
+$('guide').textContent=drill[2]
+speak('The word is '+word+'.')
+}
+function compare(words,partial=false){
+let tokens=words.toLowerCase().match(/[a-z]+/g)||[],expected=drill[drillIndex],other=drill[1-drillIndex]
+let heard=tokens.at(-1)
+if(partial){$('guide').textContent=heard===other?'Possible match: '+other+'. '+drill[2]:heard===expected?'I’m picking up “'+expected+'”.':drill[2];return}
+$('said').textContent='I heard · '+words
+$('guide').textContent=drill[2]
+if(heard===expected){drillIndex=1-drillIndex;$('target').textContent='Say “The word is '+drill[drillIndex]+'.”';speak('I heard '+expected+'. Now try the word '+drill[drillIndex]+'.');return}
+if(heard===other)speak('I heard '+other+'. '+drill[2]+' Try '+expected+' again.')
+else speak('I couldn’t make that out. Try again. The word is '+expected+'.')
+}
+$('swap').onclick=()=>{drillIndex=1-drillIndex;setTarget()}
+function voiceQueue(){
+stopVoice();arm()
+const token=generation,queue=[]
+let buf='',full='',playing=false,complete=false,failed=false
+function play(){
+if(token!==generation||playing)return
+if(!queue.length){
+if(!complete)return
+$('captions').textContent=full;lastLine=full
+statusText(failed?'Voice unavailable · read the subtitles':finished?'Saved in My progress':'Your turn')
+if(!finished)resumeListening();else releaseMic()
+return}
+let sentence=queue.shift();lastReplay=sentence
+$('captions').textContent=sentence;statusText('Coach speaking');$('room').scrollTop=0
+playing=true;spoken=sentence
+playNeural(sentence,token,()=>{playing=false;play()},()=>{
+if(!synth||failed){playing=false;failed=true;return play()}
+utter=new SpeechSynthesisUtterance(sentence);utter.lang='en-US'
+utter.rate=Number($('pace').value)||[.91,1,1.02][l]
+const voice=synth.getVoices().find(v=>v.voiceURI===$('voicePick').value)||synth.getVoices().find(v=>v.localService&&v.lang.startsWith('en-US'))
+if(voice){utter.voice=voice;utter.lang=voice.lang}
+utter.onend=()=>{playing=false;play()};utter.onerror=()=>{failed=true;playing=false;play()};synth.speak(utter)
+})
+}
+return (chunk,end=false)=>{
+if(token!==generation)return
+buf+=chunk;full+=chunk
+let m
+while((m=buf.match(/^([\s\S]*?[.!?]+["”']?)(?:\s+)/))){queue.push(m[1].trim());buf=buf.slice(m[0].length)}
+if(end){complete=true;if(buf.trim())queue.push(buf.trim())}
+play()
+}
+}
+function speak(line){lastLine=line;voiceQueue()(line,true)}
+async function listen(seed=[]){
+if(!Array.isArray(seed))seed=[]
+if(listener){listener.stop();return}
+stopVoice()
+const token=generation,id=crypto.randomUUID()
+let stamps=[],rawFrames=[],frames=[],count=0,quiet=0,loud=0,ended=false,envelope=[],chain=Promise.resolve(),error=false,noise=.003,clipped=0
+function push(end){
+const body=new Blob(frames);frames=[]
+chain=chain.then(async()=>{
+if(token!==generation||error)return
+const r=await fetch('/listen?detail=1&preview=1&id='+id+'&end='+(end?1:0),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body,signal:AbortSignal.timeout(12000)})
+if(!r.ok)throw Error()
+let words=await r.text()
+if(end){const result=JSON.parse(words);words=result.text;stamps=result.words}
+if(token!==generation)return
+if(words){
+$('said').textContent=(end?'You · ':'Hearing · ')+words
+if(drill&&!beats.includes(drill)&&!end)compare(words,true)
+}
+return words
+}).catch(()=>{error=true})
+return chain
+}
+function release(){
+ended=true;consume=null;if(!$('autoMic').checked)releaseMic()
+$('meter').value=0
+}
+async function done(){
+if(ended||token!==generation)return
+release();listener=null;$('talk').textContent='Speak now'
+if(loud<1000){if(!drill)offerHelp(false);statusText('Waiting for speech…');resumeListening();return}
+statusText('Finishing…');controls(true)
+const words=await push(true)
+if(token!==generation)return
+controls(false)
+if(!drill&&echoLine&&echoMatch(words,echoLine)){
+echoLine='';echoCount++;$('hint').textContent='Possible speaker echo. Use headphones or turn down playback.';resumeListening();return
+}
+echoLine=''
+if(words&&spokenCommand(words))return
+if(beats.includes(drill)){
+$('said').textContent=words?'I heard · '+words:''
+const advice=stressFeedback(envelope)
+$('guide').textContent=advice
+speak(advice+' '+drill[1]);return
+}
+if(!words){if(!drill&&!error)offerHelp(false);statusText(error?'Restart the local server':'Please try again a little closer');if(!error)resumeListening();return}
+if(drill)return hearSounds(rawFrames,words,token)
+heldAudio={captureId:id,words:stamps,text:words,blob:new Blob(rawFrames),duration:count/16000}
+if($('confirmWords').checked){$('answer').value=words;statusText('Check your words, then send');return}
+submitTurn(words,false)
+}
+listener={abort:release,stop:done}
+statusText('Opening microphone…')
+try{
+await openMic()
+if(ended||token!==generation)return
+consume=e=>{
+if(ended)return
+let data=e.data,sum=0,pcm=new Int16Array(data.length)
+for(let i=0;i<data.length;i++){let x=data[i];sum+=x*x;if(Math.abs(x)>.98)clipped++;pcm[i]=Math.round(Math.max(-1,Math.min(1,x))*32767)}
+envelope.push(Math.sqrt(sum/data.length));rawFrames.push(pcm);frames.push(pcm);count+=data.length
+let rms=Math.sqrt(sum/data.length)
+if(count%1024===0)$('meter').value=Math.min(1,rms*9)
+if(clipped>120)$('hint').textContent='Audio is clipping. Move back from the mic.'
+if(rms>Math.max(.007,noise*2.8)){loud+=data.length;quiet=0}else{quiet+=data.length;noise=.975*noise+.025*Math.min(.012,rms)}
+if(count===96000&&loud<1000&&!drill)offerHelp(false)
+if(frames.length>=32)push(false)
+const gap=($('gap').value==='46000'?95000:Number($('gap').value))||(interview?1600:drill?750:[1100,900,850][l])
+if((loud>=1000&&quiet>gap*16)||count>(interview?1440000:704000)||(loud<1000&&count>160000))done()
+}
+for(const e of seed)if(consume)consume(e)
+statusText('Listening on this PC…');$('talk').textContent='Stop listening'
+}catch(e){release();if(generation===token){listener=null;statusText('Allow mic access or type below')}}
+}
+async function submitTurn(text,review){
+if(waiting||finished||(!review&&!text.trim()))return
+text=text.trim()
+if(!review&&spokenCommand(text)){$('answer').value='';heldAudio=null;return}
+if(review){stopVoice();releaseMic();if(interview)return finishInterview()
+finished=true;controls(false);completeReview();speak('Your session is complete. Review your notes here or in My progress.');return}
+let item
+if(retryTurn&&retryTurn===practiceLog.turns.at(-1)&&retryTurn.text===text&&!heldAudio)item=retryTurn
+else item=addTurn(text,heldAudio)
+retryTurn=null;heldAudio=null
+if(interview){interviewAnswer(text,false,item);$('answer').value='';return}
+const enqueue=voiceQueue(),token=generation;controls(true)
+let history=historyLog.slice(-8)
+if(!review){history.push({role:'user',content:text});$('said').textContent='You · '+text;$('answer').value=''}
+partialHistory=review?null:history;statusText(review?'Preparing feedback…':'Thinking…')
+request=new AbortController()
+try{
+let response=await fetch('/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({history,level:l,review,scene}),signal:request.signal})
+let line=''
+if(!response.ok)throw Error(await response.text())
+const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()
+while(true){const {done,value}=await reader.read();if(done)break;if(token!==generation)return;line+=value;partialHistory=review?null:[...history,{role:"assistant",content:line}];enqueue(value)}
+
+if(token!==generation)return
+if(!response.ok)throw Error(line)
+if(review){finished=true;memory['note'+l+'-'+d]=line}
+else historyLog=[...history,{role:'assistant',content:line}]
+partialHistory=null;controls(false);enqueue('',true)
+}catch(e){if(token===generation){finished=false;partialHistory=null;controls(false);statusText(e.message);if(!review){retryTurn=item;$('answer').value=text}}}
+}
+function startLive(topic,question,role,exercise){
+if(location.protocol==='file:'){alert('Run Start.cmd and open http://127.0.0.1:4871');return}
+stopExample();if(role!=='interview')interview=null
+retryTurn=null;$('turnResults').replaceChildren();$('reviewMode').hidden=!!exercise;heldAudio=null;practiceLog={name:topic,interview,turns:[],jobs:[],date:new Date().toLocaleString(),level:levels.value,levelIndex:l,hints:0,index:++logNumber,key:interview?'lastPlacement':'note'+l+'-'+d}
+$('starter').hidden=$('summaryBox').hidden=true;$('quickNote').textContent=$('reportText').textContent='';$('exportNotes').hidden=!!interview
+$('review').textContent=interview?'Finish interview':'Get feedback';scene=role||topic;drill=exercise;drillIndex=0
+$('practice').hidden=!drill;$('inputLine').style.display=drill?'none':'flex'
+$('extras').hidden=$('review').hidden=!!drill;$('hint').textContent=''
+
+document.querySelectorAll('audio').forEach(a=>a.pause())
+$('room').showModal();$('hint').textContent='Full-sentence coaching · use headphones.';$('tag').textContent=levels.value+' · '+topic
+$('said').textContent=$('answer').value='';finished=false;historyLog=[{role:'assistant',content:question}]
+$('autoMic').disabled=!Recognizer;if(!Recognizer)$('autoMic').checked=false
+controls(false);if(drill)setTarget();else speak(question)
+}
+$('talk').onclick=listen
+$('review').onclick=()=>submitTurn('',true)
+$('replay').onclick=()=>speak(lastLine)
+$('answer').onfocus=()=>{if(!waiting){stopVoice();releaseMic();$('captions').textContent=lastLine;statusText('Typing · mic off')}}
+$('inputLine').onsubmit=e=>{e.preventDefault();submitTurn($('answer').value,false)}
+$('leave').onclick=()=>$('room').close()
+$('autoMic').onchange=()=>{if(!$('autoMic').checked){if(listener)stopVoice();releaseMic();statusText('Hands-free off')}else{arm();if(!waiting&&!clipPlayer&&!synth?.speaking)resumeListening()}}
+function shut(){
+heldAudio=null;retryTurn=null
+if(!drill&&!finished&&practiceLog?.turns.length)completeReview()
+echoLine='';lastReplay='';request?.abort();partialHistory=null;stopVoice();releaseMic();controls(false);interview=null}
+$('room').onclose=()=>{stopExample();shut()};addEventListener('pagehide',shut)
+</script>
+
+
+<dialog id=access aria-labelledby=authTitle>
+<button id=exitAccess aria-label="Close">×</button>
+<div class=loginArt><img src=sam.svg alt=""></div>
+<h2 id=authTitle>Sign in</h2>
+<p id=authSubtitle>Keep your lessons, feedback and recordings together on this PC.</p>
+<form id=entry>
+<label for=username>Username</label>
+<input id=username name=username autocomplete=username required minlength=3 maxlength=24 spellcheck=false placeholder="Your username">
+<p id=userRules hidden>Use letters, numbers or underscores.</p>
+<label for=secret>Password</label>
+<div class=passwordBox><input id=secret type=password autocomplete=current-password minlength=12 maxlength=128 required placeholder="Your password"><button type=button id=showPass>Show</button></div>
+<p id=helpPass></p>
+<button id=entrySubmit class=dark>Sign in</button>
+</form>
+<div id=entryError role=alert></div>
+<button id=switchAuth>New here? Create an account</button>
+<button id=guest>Continue as guest</button>
+<button id=leaveAccount hidden>Sign out</button>
+<p class=localNote>Guest progress stays separate. Accounts work on this PC only.</p>
+</dialog>
+<script>accountSetup()</script>
+
+</html>
+
+

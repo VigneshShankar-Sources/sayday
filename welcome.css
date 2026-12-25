@@ -1,0 +1,85 @@
+:root{--ink:#262044;--purple:#6546d9;--paper:#faf9ff;--line:#e6e3f3;--sub:#655f7e}
+html{background:var(--paper);color-scheme:light}
+body{background:transparent;color:var(--ink);font-family:'Segoe UI',system-ui,sans-serif;max-width:1220px;padding:0 4% 42px}
+body:before{content:'';position:absolute;z-index:-1;inset:0 0 auto;height:530px;background:radial-gradient(ellipse at 8% 0%,#ebe7ff,transparent 66%)}
+header{padding:20px 0;gap:16px;border-color:var(--line)}
+#brand{display:flex;align-items:center;gap:9px;font-size:28px;letter-spacing:-1.5px;cursor:pointer;padding:0;background:transparent;font-weight:800}
+#brand svg{background:var(--purple);color:white;border-radius:13px;width:39px;height:39px;padding:8px;transform:rotate(-7deg)}
+nav{gap:1px}header nav button{font-size:14px;color:#5c5675;padding:11px}
+nav .on{background:#e6dfff;color:#5030c5}
+.selectUser{display:flex;align-items:center;gap:9px}
+button,select,a{font-family:inherit;border-radius:14px}
+header select,#account{border:1px solid var(--line);font-size:14px;padding:11px 13px}
+#account{max-width:164px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#account,.dark,.listen-row .dark,.word-panel .dark,#moveOn .dark,#mini .dark,#live,#entrySubmit,#continueDay{background:var(--purple);color:white}
+button:hover,a:hover{box-shadow:0 0 0 2px #a990fa}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #8058fa;outline-offset:3px}
+h1,h2,h3{letter-spacing:-.04em}p,footer{color:var(--sub)}main{margin-top:32px}
+article,#captions,.gradebox{background:linear-gradient(120deg,#382763,#4d358e);color:#fff}
+article small,article p{color:#eeeaff}
+article select{color:var(--ink)}
+.studio select{background:#61489a}
+progress{accent-color:#7352ea}
+.done{background:#e4dafb}
+section{border:1px solid var(--line)}
+.intro-row,.heroActions,.toolRow,.lessonMeta,.teacher,.sectionHead,.solo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.intro-row,.sectionHead,.toolRow{justify-content:space-between}
+#welcome{font-weight:600;color:var(--purple);font-size:17px;margin-bottom:4px}
+.intro-row h1{margin:0;font-size:clamp(31px,3.4vw,42px);font-weight:740}
+#progressBtn{display:flex;gap:14px;align-items:center;text-align:left;padding:12px 18px;background:#fff;border:1px solid var(--line);border-radius:22px;line-height:1.3;font-weight:700}
+#progressBtn em{display:block;font-style:normal;font-size:13px;color:var(--sub);font-weight:400;margin-top:4px}
+.ring{width:45px;height:45px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(closest-side,#fff 77%,transparent 80%),conic-gradient(#7352ea var(--angle),#eeeafe 0);color:var(--purple)}
+.heroLesson{padding:clamp(24px,3.2vw,42px);margin-top:24px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 90%,#ffd9c5aa,transparent 41%),radial-gradient(ellipse at 76% 16%,#c6eaff,transparent 46%),linear-gradient(115deg,#f2edff,#e0d5ff 72%,#f4e6ff);border:1px solid #dfd4fa;border-radius:34px}
+.heroText{position:relative;z-index:1;width:65%}
+.coachPic{position:absolute;right:1.5%;width:39%;top:50%;transform:translateY(-50%);pointer-events:none}
+.lessonMeta{font-size:15px;color:#605478;font-weight:600}.lessonMeta strong{font-size:13px;color:#4c31b4;background:#fff9;padding:6px 13px;border-radius:50px}
+.teacher{font-size:15px;font-weight:650;color:#6043b8;gap:6px;margin-top:21px}
+.heroLesson h2{margin:6px 0 19px;font-size:clamp(30px,3.3vw,44px);line-height:1.12;font-weight:740}
+.sample{border-left:3px solid #a88cf3;padding-left:14px;color:#403862;font-size:19px}
+.sample span{font-size:13px;font-weight:600;display:block;margin-bottom:1px;color:#645887}
+.heroActions{margin:25px 0 11px}
+.heroActions button,.solo button,.toolRow>button{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.heroActions button{height:53px;font-size:16px;padding:0 21px}
+#live{background:linear-gradient(115deg,#764ee7,#5630d5);box-shadow:0 7px 17px #6334d436}
+#live:hover{background:#5530bc}#example{background:#ffffffd9;color:#493f73}
+.assist{font-size:14px;color:#595170;max-width:485px}
+.sectionHead{margin:28px 0 13px}.sectionHead h2{margin:0;font-size:23px;font-weight:700}.sectionHead span{color:#736989;font-size:14px}
+.solo{padding:21px 24px;margin:0;border-radius:24px;box-shadow:0 6px 20px #44337807}
+.soloIcon{display:grid;place-items:center;background:#e6f8f4;border-radius:16px;width:52px;height:52px;color:#267c73}
+.soloIcon svg{height:27px;width:27px}
+.soloText{flex:1;font-size:14px;color:var(--sub)}.soloText strong{font-size:18px;color:var(--ink)}
+.solo button{min-height:46px}#timer:empty{display:none}#mic{background:#eeeaff;color:#5136bb}
+.toolRow{margin-top:15px;align-items:start}
+.toolRow>button,.moreTools summary{background:#fff;border:1px solid var(--line);color:#55459a;padding:13px 16px;border-radius:16px}
+.moreTools{flex:1;max-width:410px}.moreTools summary{text-align:center;font-size:15px}.moreTools[open]{padding:12px;background:#efecfb;border-radius:18px}#optionsArea{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+dialog#room,dialog#access{background:#fff;color:var(--ink)}#room #state{color:var(--purple)}
+dialog button:not(.dark):not(.lime){background:#f1eefc;color:#5339a0}
+dialog::backdrop{background:#24174880;backdrop-filter:blur(6px)}
+#room #answer{border-color:#cac3ec}
+#room .voiceControls{margin-top:15px;padding:12px;border-radius:16px;background:#f6f5fc;font-size:14px}
+#room .voiceControls select{margin:5px 0}
+#room .voiceControls label{display:block;margin:10px 0}
+#access{width:min(430px,94vw);padding:25px 32px;border-radius:30px;box-shadow:0 32px 130px #31205640}
+#access [hidden]{display:none}
+.loginArt{text-align:center;height:105px;background:radial-gradient(ellipse,#e5dcff,transparent 69%)}
+.loginArt img{height:110px}
+#access h2{text-align:center;font-weight:750;margin:12px 0 4px;font-size:30px}
+#access p{font-size:14px;margin:6px 0 14px}
+#access #authSubtitle,#access .localNote{text-align:center}
+#access .localNote{font-size:12px;margin:9px 0 0}
+#access #exitAccess{position:absolute;top:14px;right:14px;border-radius:50%;padding:0;width:36px;height:36px;font-size:23px}
+#entry label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+#entry input{border:1px solid #d8d1ec;padding:13px 12px;border-radius:13px;font:16px inherit;font-size:16px;width:100%;background:#fcfbff;color:var(--ink)}
+#entry #secret{padding-right:70px}
+#entry button,#switchAuth,#guest,#leaveAccount{width:100%;margin:4px 0}
+#entry #showPass{width:auto;position:absolute;right:6px;top:3px;padding:7px 11px;font-size:13px}
+#entryError{color:#a51b3c;font-size:14px;margin:7px 0}
+#entry #helpPass,#entry #userRules{font-size:13px}
+.passwordBox{position:relative}
+#access #switchAuth{background:transparent;padding:5px 0}
+#account:disabled{opacity:.6}
+@media(max-width:1120px){header nav{order:3;width:100%;justify-content:space-between}header{gap:10px;padding:16px 0 10px}}
+@media(max-width:780px){.heroText{width:100%}.coachPic{width:27%;top:5px;transform:none}.teacher{margin-top:14px}.heroLesson h2{margin-top:20px}.solo{gap:9px}.soloText{flex-basis:70%}.solo button{flex:1}.intro-row{gap:14px}.heroActions button{padding:0 14px}.toolRow>button,.moreTools{width:100%;max-width:100%}.heroLesson{padding:22px}.heroActions{gap:9px}.heroLesson h2{max-width:92%}}
+@media(max-width:600px){#brand{font-size:22px;gap:6px}#brand svg{width:31px;height:31px;padding:6px}.selectUser{gap:6px}#account,header select{font-size:13px;padding:10px 8px}#account{max-width:86px}header nav button{padding:9px 8px;font-size:13px}header nav{justify-content:flex-start;gap:3px}#welcome{font-size:15px}.intro-row h1{font-size:28px}.intro-row{gap:9px}#progressBtn{font-size:13px;padding:0;background:none;border:0;gap:6px}#progressBtn em{display:inline;margin-left:8px}.ring{display:none}.heroLesson{margin-top:15px;padding:19px;border-radius:25px}.coachPic{width:26%;top:2px;right:2px}.heroLesson h2{font-size:28px;max-width:none;margin-top:18px}.lessonMeta{font-size:13px;max-width:76%;gap:6px}.lessonMeta strong{padding:5px 10px}.teacher{font-size:14px;margin-top:10px}.sample{font-size:17px}.heroActions{margin:18px 0 9px}.heroActions button{font-size:15px;flex:1 1 230px;height:46px}.assist{font-size:13px}.solo{padding:16px}.soloText{font-size:13px}.solo button{font-size:14px;padding:10px}.soloIcon{width:41px;height:41px}.sectionHead h2{font-size:20px}.sectionHead{margin-top:21px}.sectionHead span{font-size:12px}#access{padding:20px}main{margin-top:18px}}
+@media(max-width:360px){.selectUser{flex-wrap:wrap;max-width:100%}#brand{font-size:20px}header{gap:6px}#brand svg{display:none}.solo button{flex-basis:100%}}
